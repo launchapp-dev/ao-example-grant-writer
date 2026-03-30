@@ -1,0 +1,177 @@
+# Organization Profile
+# Edit this file to match your organization before running the grant pipeline.
+
+organization:
+  name: "Riverside Community Learning Center"
+  legal_name: "Riverside Community Learning Center, Inc."
+  ein: "47-1234567"
+  legal_structure: "501(c)(3) public charity"
+  founded: 2012
+  fiscal_year_end: "June 30"
+
+  # Core identity
+  mission: >
+    To provide high-quality educational programming, workforce development, and economic mobility
+    pathways for underserved youth and adults in the greater Riverside metropolitan area.
+
+  vision: >
+    A community where every resident has the skills, knowledge, and support to achieve economic
+    independence and contribute to a thriving local economy.
+
+  description: >
+    Riverside Community Learning Center (RCLC) operates three community learning hubs serving
+    2,400+ participants annually across youth education (ages 6-18), adult literacy, and workforce
+    readiness programs. Since 2012, RCLC has helped 1,800 adults earn high school equivalency
+    credentials and placed 920 program graduates into living-wage employment.
+
+contact:
+  executive_director:
+    name: "Maria Chen"
+    title: "Executive Director"
+    email: "mchen@riverside-clc.org"
+    phone: "(951) 555-0142"
+
+  development_director:
+    name: "James Okafor"
+    title: "Director of Development"
+    email: "jokafor@riverside-clc.org"
+    phone: "(951) 555-0198"
+
+  address:
+    street: "4201 Mission Inn Avenue, Suite 300"
+    city: "Riverside"
+    state: "CA"
+    zip: "92501"
+    county: "Riverside County"
+
+geography:
+  primary_service_area: "City of Riverside and unincorporated Riverside County"
+  counties_served:
+    - "Riverside County"
+    - "San Bernardino County (partial)"
+  region: "Inland Empire, Southern California"
+  urban_rural_designation: "Urban"
+  census_tract_focus: "Low-to-moderate income census tracts"
+
+target_populations:
+  - Low-income youth ages 6-18
+  - Opportunity youth (16-24, disconnected from school and work)
+  - Adult learners seeking GED/HiSET credentials
+  - Adults seeking workforce entry or career advancement
+  - First-generation college students
+  - Immigrant and refugee populations
+  - English language learners
+
+focus_areas:
+  primary:
+    - K-12 academic enrichment and tutoring
+    - High school equivalency (HiSET/GED) preparation
+    - Adult basic education and digital literacy
+    - Workforce readiness and job placement
+  secondary:
+    - Financial literacy and asset building
+    - College access and persistence
+    - Family engagement and parent education
+
+programs:
+  - name: "Youth Academic Support"
+    description: After-school tutoring, homework help, and enrichment for K-12 students
+    annual_participants: 1200
+    age_range: "6-18"
+    cost_per_participant: 1800
+
+  - name: "HiSET Academy"
+    description: High school equivalency preparation with individualized instruction
+    annual_participants: 380
+    credential_completion_rate: "71%"
+    cost_per_participant: 2200
+
+  - name: "Career Pathways"
+    description: Workforce skills training, career exploration, and job placement support
+    annual_participants: 820
+    placement_rate: "68%"
+    average_wage_at_placement: "$18.50/hour"
+    cost_per_participant: 3200
+
+financials:
+  current_annual_budget: 3200000
+  revenue_breakdown:
+    government_contracts: "38%"
+    foundation_grants: "31%"
+    individual_donors: "18%"
+    earned_revenue: "9%"
+    corporate_sponsorships: "4%"
+  three_year_budget_trend: "stable (±5% year-over-year)"
+  months_operating_reserves: 3.5
+  last_audit_year: 2024
+  audit_opinion: "Unqualified (clean)"
+  indirect_cost_rate: 0.15  # 15% of modified total direct costs
+
+key_staff:
+  - name: "Maria Chen"
+    title: "Executive Director"
+    years_at_org: 8
+    background: "15 years in community education; former Deputy Director at LA County Office of Education"
+
+  - name: "Dr. Raymond Torres"
+    title: "Director of Programs"
+    years_at_org: 5
+    background: "EdD in Adult Education; designed workforce programs serving 10,000+ adults at prior orgs"
+
+  - name: "Aisha Washington"
+    title: "Career Pathways Manager"
+    years_at_org: 3
+    background: "Workforce development specialist; certified Career Development Facilitator"
+
+  - name: "James Okafor"
+    title: "Director of Development"
+    years_at_org: 4
+    background: "Grant writing and fundraising; raised $4.2M in foundation support in prior 3 years at RCLC"
+
+track_record:
+  - "HiSET Academy 71% credential completion rate (state average: 48%)"
+  - "Career Pathways 68% job placement rate within 6 months of program completion"
+  - "Named 'Outstanding Nonprofit of the Year' by Riverside Chamber of Commerce, 2023"
+  - "Currently managing 12 active grants from 9 funders with 100% on-time reporting record"
+  - "Served 2,412 unduplicated participants in FY2024"
+  - "$1.8M in earned income secured by program graduates in FY2024 (tracked at 6-month follow-up)"
+
+partnerships:
+  - "Riverside Unified School District (formal MOU)"
+  - "Mt. San Jacinto College (dual enrollment pathway)"
+  - "Workforce Investment Board of Riverside County"
+  - "Amazon Fulfillment Center (employer partner, 45 placements in 2023)"
+  - "Kaiser Permanente (health education and clinical externship partner)"
+
+grant_history_highlights:
+  - funder: "California Workforce Development Board"
+    amount: 485000
+    year: 2023
+    program: "Career Pathways"
+
+  - funder: "Inland Empire Community Foundation"
+    amount: 150000
+    year: 2023
+    program: "HiSET Academy"
+
+  - funder: "Bank of America Foundation"
+    amount: 75000
+    year: 2022
+    program: "Financial Literacy Initiative"
+
+  - funder: "Weingart Foundation"
+    amount: 200000
+    year: 2022
+    program: "General Operating Support"
+
+typical_grant_range:
+  minimum: 25000
+  maximum: 500000
+  sweet_spot: "75000-200000"
+
+# What types of grants to seek
+grant_priorities:
+  - Program support for Career Pathways expansion
+  - General operating support
+  - Capacity building (data systems, staff development)
+  - Capital/equipment (computer lab upgrades)

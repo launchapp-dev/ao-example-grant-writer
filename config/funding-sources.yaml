@@ -1,0 +1,117 @@
+# Funding Sources Configuration
+# Add known foundations, government programs, and databases to search.
+# The opportunity-scanner agent will consult this list in addition to web search.
+
+government_databases:
+  - name: "Grants.gov"
+    url: "https://www.grants.gov"
+    description: "Federal grant opportunities — all agencies"
+    search_terms:
+      - "adult education"
+      - "workforce development"
+      - "community learning"
+      - "youth education"
+
+  - name: "California Grants Portal"
+    url: "https://www.grants.ca.gov"
+    description: "California state grant opportunities"
+
+  - name: "WIOA / EDD Workforce Grants"
+    url: "https://edd.ca.gov/en/jobs_and_training/workforce_services/"
+    description: "Workforce Innovation and Opportunity Act funding via California EDD"
+
+  - name: "CDBG — HUD Community Development"
+    url: "https://www.hud.gov/program_offices/comm_planning/cdbg"
+    description: "Community Development Block Grant — passed through cities and counties"
+    local_contact: "City of Riverside Community Development Department"
+
+foundations_to_check:
+  - name: "Weingart Foundation"
+    url: "https://www.weingartfnd.org"
+    focus: "Southern California nonprofits; education, workforce, general operating"
+    past_grantee: true
+    typical_award: "100000-300000"
+    application_cycle: "Rolling with quarterly deadlines"
+    notes: "Relationship funder — build on prior $200K grant from 2022"
+
+  - name: "Inland Empire Community Foundation"
+    url: "https://www.iegives.org"
+    focus: "Inland Empire nonprofits; education, workforce, social services"
+    past_grantee: true
+    typical_award: "25000-200000"
+    application_cycle: "Annual (spring LOI)"
+    notes: "Past grantee 2023; program officer is familiar with org"
+
+  - name: "California Community Foundation"
+    url: "https://www.calfund.org"
+    focus: "Greater Los Angeles area; education, workforce, health"
+    typical_award: "50000-250000"
+    geographic_note: "Primarily LA County but has Inland Empire program"
+
+  - name: "W.M. Keck Foundation"
+    url: "https://www.wmkeck.org"
+    focus: "Science, engineering, medical research; also education programs"
+    typical_award: "100000-2000000"
+    notes: "Long-shot for STEM components; strong preference for established institutions"
+
+  - name: "Marguerite Casey Foundation"
+    url: "https://www.caseygrants.org"
+    focus: "Economic mobility, workforce, family well-being"
+    typical_award: "200000-500000"
+    application_cycle: "By invitation only — check if open LOI cycles"
+
+  - name: "James Irvine Foundation"
+    url: "https://www.irvine.org"
+    focus: "California workforce; career pathways, income mobility"
+    typical_award: "100000-500000"
+    notes: "Strong alignment with Career Pathways program; prioritize Inland Empire coverage"
+
+  - name: "Ralph M. Parsons Foundation"
+    url: "https://www.rmpf.org"
+    focus: "Southern California; education, social services"
+    typical_award: "50000-150000"
+    application_cycle: "Letter of inquiry September-November"
+
+  - name: "S.D. Bechtel, Jr. Foundation"
+    url: "https://sdbjrfoundation.org"
+    focus: "California STEM education, character education"
+    typical_award: "100000-500000"
+    notes: "Check current focus areas — they have narrowed grantmaking in recent years"
+
+  - name: "Zellerbach Family Foundation"
+    url: "https://www.zellerbachfamilyfoundation.org"
+    focus: "Bay Area primarily; arts and social justice — lower relevance"
+    geographic_note: "Likely not a match — geographic restriction to Bay Area"
+
+  - name: "Bank of America Foundation"
+    url: "https://about.bankofamerica.com/en/making-an-impact/charitable-foundation-funding"
+    focus: "Economic mobility, workforce, financial capability"
+    past_grantee: true
+    typical_award: "25000-100000"
+    notes: "Corporate giving; past $75K grant; contact local market president"
+
+  - name: "JPMorgan Chase Foundation"
+    url: "https://www.jpmorganchase.com/impact"
+    focus: "Workforce development, small business, financial health"
+    typical_award: "50000-500000"
+    application_cycle: "Strategic partnerships; invite-only or RFP"
+
+  - name: "Conrad N. Hilton Foundation"
+    url: "https://www.hiltonfoundation.org"
+    focus: "Disadvantaged youth, substance abuse, homelessness"
+    typical_award: "200000-2000000"
+    notes: "Large grants; strong preference for foster youth programs"
+
+sector_databases:
+  - name: "Philanthropy News Digest (PND) — RFPs"
+    url: "https://philanthropynewsdigest.org/rfps"
+    description: "Curated RFP listings from major foundations"
+
+  - name: "Foundation Directory Online (Candid)"
+    url: "https://fconline.foundationcenter.org"
+    description: "Comprehensive foundation database — search by subject, geography, grant size"
+    note: "Subscription required; org has access via public library"
+
+  - name: "GrantStation"
+    url: "https://grantstation.com"
+    description: "Federal and private grant listings for nonprofits"

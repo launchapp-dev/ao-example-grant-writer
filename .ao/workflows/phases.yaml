@@ -1,0 +1,385 @@
+phases:
+  scan-opportunities:
+    type: agent
+    agent: opportunity-scanner
+    description: Scan funding databases and web sources to find matching grant opportunities
+    directive: |
+      Read config/org-profile.yaml to understand the organization's mission, focus areas, eligibility,
+      and funding capacity. Read config/funding-sources.yaml for known funding sources to check.
+
+      Search for current open grant opportunities from:
+      - Foundations listed in funding-sources.yaml
+      - Government grant portals (grants.gov, relevant state portals)
+      - Community foundation local grants
+      - Corporate giving programs aligned with org mission
+
+      For each opportunity found:
+      1. Extract: funder name, program name, award range, deadline, focus areas, eligibility requirements
+      2. Assess alignment with org profile (mission fit, eligibility, budget fit, deadline feasibility)
+      3. Assign an alignment score 0-100
+
+      Filter to 3-8 viable opportunities only. Write workspace/opportunities.json as a JSON array.
+      Create the workspace/ directory if it does not exist.
+
+      Output contract (workspace/opportunities.json):
+      [
+        {
+          "id": "opp-001",
+          "funder": "Foundation Name",
+          "program": "Program Name",
+          "deadline": "YYYY-MM-DD",
+          "award_min": 50000,
+          "award_max": 150000,
+          "focus_areas": ["education", "workforce"],
+          "eligibility_criteria": ["501c3", "serving low-income populations"],
+          "application_url": "https://...",
+          "alignment_score": 85,
+          "notes": "Strong match on mission; requires proof of 3yr track record"
+        }
+      ]
+    output_files:
+      - workspace/opportunities.json
+
+  check-eligibility:
+    type: agent
+    agent: eligibility-checker
+    description: Systematically evaluate each opportunity for eligibility and select the best match
+    directive: |
+      Read workspace/opportunities.json and config/org-profile.yaml.
+
+      For each opportunity, perform a rigorous eligibility check:
+      1. Legal structure: Does org type match funder requirements?
+      2. Geography: Does the org's service area match funder geographic restrictions?
+      3. Target population: Does the org serve the populations the funder targets?
+      4. Focus area: Is the org's work in the funder's priority areas?
+      5. Budget fit: Is the award amount appropriate for org size and project scope?
+      6. Project type: Does the org seek the type of support being offered?
+      7. Deadline: Can the org realistically prepare a strong proposal by the deadline?
+      8. Exclusions: Are there any past-grantee or other exclusions that apply?
+
+      Select the single highest-scoring ELIGIBLE opportunity.
+      If no eligible opportunities exist, issue verdict "ineligible" and explain why.
+
+      Write workspace/eligibility-report.json.
+
+      Output contract (workspace/eligibility-report.json):
+      {
+        "verdict": "eligible",
+        "selected_opportunity": { ...full opportunity object... },
+        "score": 88,
+        "eligibility_analysis": {
+          "legal_structure": "pass",
+          "geography": "pass",
+          "target_population": "pass",
+          "focus_area": "pass",
+          "budget_fit": "pass",
+          "project_type": "pass",
+          "deadline_feasibility": "pass",
+          "exclusions": "none identified"
+        },
+        "disqualified_opportunities": [
+          { "id": "opp-002", "reason": "Geographic restriction to New England only" }
+        ],
+        "recommended_approach": "Emphasize youth employment outcomes and partnership with local schools"
+      }
+    output_files:
+      - workspace/eligibility-report.json
+    decision_contract:
+      verdict_field: verdict
+      options:
+        - eligible
+        - ineligible
+
+  eligibility-decision:
+    type: decision
+    description: Route based on eligibility verdict — proceed if eligible, abort if not
+    routes:
+      eligible: funder-research
+      ineligible: null
+    on_null: |
+      No eligible grant opportunities were found for this organization at this time.
+      Review workspace/eligibility-report.json for details on why each opportunity was disqualified.
+      Consider expanding funding-sources.yaml or updating org-profile.yaml before re-running.
+
+  funder-research:
+    type: agent
+    agent: funder-researcher
+    description: Deep research on the selected funder to develop a strategic proposal approach
+    directive: |
+      Read workspace/eligibility-report.json to identify the selected funder and opportunity.
+      Read config/org-profile.yaml to understand organizational strengths and track record.
+
+      Research the funder thoroughly:
+      1. Visit the funder's website — read mission, values, current priorities, and program guidelines
+      2. Search for recent annual reports and grantee lists (who was funded, amounts, project descriptions)
+      3. Look for any public statements, blog posts, or speeches from program officers
+      4. Check GuideStar/Candid for their 990s if a private foundation
+      5. Research the program officer if named (LinkedIn, conference presentations)
+      6. Identify 3-5 funded projects most similar to what this org would propose
+
+      Use sequential-thinking to map org strengths to funder priorities:
+      - List the funder's top 5 stated priorities
+      - For each priority, find the org's relevant strengths, data, or track record
+      - Identify gaps and how to address them
+      - Develop 3-5 key messages that should anchor the proposal
+
+      Write workspace/funder-brief.json with comprehensive intelligence for the proposal writer.
+
+      Output contract (workspace/funder-brief.json):
+      {
+        "funder_overview": "...",
+        "funding_priorities": ["priority 1", "priority 2"],
+        "past_grants_analysis": "...",
+        "review_criteria": ["criterion 1", "criterion 2"],
+        "alignment_analysis": {
+          "strong_alignments": [...],
+          "gaps_to_address": [...]
+        },
+        "writing_strategy": "...",
+        "key_messages": ["message 1", "message 2"],
+        "data_points_to_include": ["stat 1", "stat 2"],
+        "red_flags": ["avoid X", "don't mention Y"],
+        "recommended_ask_amount": 100000,
+        "program_officer": { "name": "...", "email": "..." }
+      }
+    output_files:
+      - workspace/funder-brief.json
+
+  draft-proposal:
+    type: agent
+    agent: proposal-writer
+    description: Draft the complete grant proposal narrative, incorporating funder research and any review feedback
+    directive: |
+      Read all context before writing:
+      - config/org-profile.yaml — organizational identity and capacity
+      - workspace/eligibility-report.json — selected opportunity and requirements
+      - workspace/funder-brief.json — funder priorities, key messages, writing strategy
+      - templates/proposal-template.md — required sections and formatting guidance
+      - workspace/review-feedback.json IF it exists — if present, this is a revision; address every "required_revisions" point explicitly
+
+      Draft a complete proposal narrative. Each section must be substantive (no placeholder content).
+      Integrate the key_messages from funder-brief.json naturally — they should feel organic, not forced.
+
+      If this is a revision (review-feedback.json exists):
+      - Note at the top of the file which revision iteration this is
+      - After each revised section, add an inline comment <!-- REVISED: [what changed] -->
+      - Verify every required_revision from the review feedback has been addressed
+
+      Write the complete proposal to workspace/proposal-draft.md.
+      The proposal should be 8-15 pages (3000-6000 words) depending on funder guidelines.
+    output_files:
+      - workspace/proposal-draft.md
+    retry_policy:
+      max_attempts: 2
+      on_failure: rework
+
+  build-budget:
+    type: agent
+    agent: budget-analyst
+    description: Build a detailed, justified line-item budget aligned with the proposal narrative
+    directive: |
+      Read workspace/proposal-draft.md to understand what activities and resources are described.
+      Read config/org-profile.yaml for staff salaries, fringe rates, indirect cost rate.
+      Read workspace/eligibility-report.json for award amount range and allowable cost categories.
+      Read workspace/funder-brief.json for recommended_ask_amount and any budget restrictions.
+
+      Build a complete line-item budget. For each line item:
+      1. Calculate the amount (show your math: rate × time × effort %)
+      2. Write a 1-3 sentence narrative justification explaining why this cost is necessary
+
+      Ensure the total request is within the award range and matches recommended_ask_amount.
+      If org is providing matching funds or in-kind contributions, include them in a separate column.
+
+      Write two files:
+      1. workspace/budget.json — machine-readable structured budget data
+      2. workspace/budget-narrative.md — human-readable budget justification document
+
+      Budget JSON structure:
+      {
+        "total_requested": 0,
+        "total_match": 0,
+        "categories": {
+          "personnel": { "total": 0, "items": [...] },
+          "fringe": { "total": 0, "rate": 0.25, "items": [...] },
+          "consultants": { "total": 0, "items": [...] },
+          "travel": { "total": 0, "items": [...] },
+          "supplies": { "total": 0, "items": [...] },
+          "other_direct": { "total": 0, "items": [...] },
+          "indirect": { "total": 0, "rate": 0.15, "base": "modified_total_direct_costs" }
+        }
+      }
+    output_files:
+      - workspace/budget.json
+      - workspace/budget-narrative.md
+
+  peer-review:
+    type: agent
+    agent: peer-reviewer
+    description: Evaluate proposal quality against grant review criteria and issue pass or revise verdict
+    directive: |
+      Read all workspace artifacts for a comprehensive review:
+      - workspace/proposal-draft.md
+      - workspace/budget.json
+      - workspace/budget-narrative.md
+      - workspace/funder-brief.json
+      - workspace/eligibility-report.json
+
+      Score each of the 10 review criteria from 1-5 with specific comments.
+      Calculate the overall average score.
+
+      Issue verdict "pass" if: average score ≥ 4.0 AND no individual score < 3.
+      Issue verdict "revise" if: any score < 3 OR average < 4.0.
+
+      For "revise", each required_revision entry must:
+      - Name the specific section or issue
+      - Explain what is wrong and why it's a problem
+      - Give specific guidance on how to fix it (not just "improve this section")
+
+      Do NOT flag minor polish issues as required_revisions.
+      Only flag substantive problems that a reviewer panel would mark as weaknesses.
+
+      Write workspace/review-feedback.json.
+    output_files:
+      - workspace/review-feedback.json
+    decision_contract:
+      verdict_field: verdict
+      options:
+        - pass
+        - revise
+
+  review-decision:
+    type: decision
+    description: Route based on peer review verdict — proceed to executive approval or loop back for revision
+    routes:
+      pass: executive-approval
+      revise: draft-proposal
+    max_reworks: 2
+    on_max_reworks: |
+      The proposal has been revised twice and still has not passed peer review.
+      Escalating to executive approval with review feedback included for human judgement.
+      Review workspace/review-feedback.json for outstanding issues.
+
+  executive-approval:
+    type: manual
+    description: Executive Director reviews the complete proposal and budget before final packaging
+    prompt: |
+      ## Grant Proposal Ready for Executive Review
+
+      The proposal pipeline has completed. Please review the following before approving for submission:
+
+      **Files to Review:**
+      - `workspace/proposal-draft.md` — Complete proposal narrative
+      - `workspace/budget-narrative.md` — Budget justification document
+      - `workspace/budget.json` — Line-item budget data
+      - `workspace/funder-brief.json` — Funder intelligence and strategy
+      - `workspace/review-feedback.json` — Peer review scores and comments
+
+      **Decision Options:**
+      - `approve` — Proceed to final packaging and submission preparation
+      - `rework` — Return to proposal writer for additional revisions (add notes below)
+      - `skip` — Abort the submission process (e.g., funder no longer accepting applications)
+
+      **Notes for rework (if applicable):** Describe specific changes needed.
+    options:
+      - approve
+      - rework
+      - skip
+    routes:
+      approve: compile-package
+      rework: draft-proposal
+      skip: null
+
+  compile-package:
+    type: agent
+    agent: package-assembler
+    description: Compile all components into the final submission-ready grant package
+    directive: |
+      Read all workspace artifacts and config files to assemble the final submission package.
+
+      Create output/ directory if it does not exist.
+
+      Files to create:
+      1. output/cover-letter.md
+         - Professional letter addressed to program officer (use name from funder-brief.json if available)
+         - Opens with specific dollar ask and project name
+         - 3-4 paragraphs: ask + summary, why this funder, org credibility, call to action
+         - Closes with ED signature block (use ED name/title from org-profile.yaml)
+
+      2. output/proposal-final.md
+         - Clean copy of workspace/proposal-draft.md
+         - Apply any final formatting: consistent headers, page break markers, proper section numbering
+
+      3. output/budget-final.json
+         - Direct copy of workspace/budget.json
+
+      4. output/budget-narrative-final.md
+         - Clean copy of workspace/budget-narrative.md with any formatting improvements
+
+      5. output/org-capacity-statement.md
+         - 1-page organizational overview
+         - Sections: About Us, Track Record, Key Staff, Financial Health
+         - Draw all facts from config/org-profile.yaml
+
+      6. output/MANIFEST.md
+         - List every output file with description and word/page count
+         - Include submission instructions (portal URL, email, or mail address from funder-brief.json)
+         - Required attachments checklist (IRS determination letter, most recent 990, audited financials, board list, etc.)
+         - Pre-submission checklist
+
+      Verify all output files exist and are non-empty before finishing.
+    output_files:
+      - output/cover-letter.md
+      - output/proposal-final.md
+      - output/budget-final.json
+      - output/budget-narrative-final.md
+      - output/org-capacity-statement.md
+      - output/MANIFEST.md
+
+  finalize:
+    type: command
+    description: Validate output files and generate final status summary
+    command: |
+      set -e
+      echo "=== Grant Proposal Package Validation ==="
+      echo ""
+
+      # Verify all required output files exist
+      REQUIRED=(
+        "output/cover-letter.md"
+        "output/proposal-final.md"
+        "output/budget-final.json"
+        "output/budget-narrative-final.md"
+        "output/org-capacity-statement.md"
+        "output/MANIFEST.md"
+      )
+
+      ALL_PRESENT=true
+      for f in "${REQUIRED[@]}"; do
+        if [ -f "$f" ]; then
+          WORDS=$(wc -w < "$f" 2>/dev/null || echo 0)
+          echo "  [OK] $f (${WORDS} words)"
+        else
+          echo "  [MISSING] $f"
+          ALL_PRESENT=false
+        fi
+      done
+
+      echo ""
+      echo "=== Workspace Artifacts ==="
+      for f in workspace/*.json workspace/*.md; do
+        [ -f "$f" ] && echo "  $f"
+      done
+
+      echo ""
+      if [ "$ALL_PRESENT" = "true" ]; then
+        echo "SUCCESS: All required output files present."
+        echo "Grant proposal package is ready for submission."
+        echo ""
+        echo "Next steps:"
+        echo "  1. Review output/MANIFEST.md for submission checklist"
+        echo "  2. Gather required attachments (IRS letter, financials, board list)"
+        echo "  3. Submit via the method specified in MANIFEST.md"
+      else
+        echo "ERROR: Some required output files are missing."
+        exit 1
+      fi

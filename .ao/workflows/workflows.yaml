@@ -1,0 +1,65 @@
+default_workflow_ref: grant-proposal
+
+workflows:
+  grant-proposal:
+    description: Full grant proposal pipeline — scan opportunities, check eligibility, research funder, draft proposal, build budget, peer review, executive approval, compile submission package
+    phases:
+      - scan-opportunities
+      - check-eligibility
+      - eligibility-decision
+      - funder-research
+      - draft-proposal
+      - build-budget
+      - peer-review
+      - review-decision
+      - executive-approval
+      - compile-package
+      - finalize
+    on_verdict:
+      # Eligibility decision routing
+      eligibility-decision:
+        eligible: funder-research
+        ineligible: null
+      # Peer review rework loop (max 2 reworks)
+      review-decision:
+        pass: executive-approval
+        revise: draft-proposal
+      # Executive approval routing
+      executive-approval:
+        approve: compile-package
+        rework: draft-proposal
+        skip: null
+    post_success:
+      - echo "Grant proposal package complete. Review output/MANIFEST.md for submission instructions."
+
+  quick-scan:
+    description: Abbreviated pipeline — scan for opportunities and check eligibility only. Use to identify viable opportunities before committing to a full proposal cycle.
+    phases:
+      - scan-opportunities
+      - check-eligibility
+    on_verdict:
+      eligibility-decision:
+        eligible: null
+        ineligible: null
+    post_success:
+      - echo "Opportunity scan complete. Review workspace/eligibility-report.json for results."
+
+  proposal-only:
+    description: Start from funder research assuming eligibility has already been confirmed and workspace/eligibility-report.json exists. Use when restarting a stalled proposal.
+    phases:
+      - funder-research
+      - draft-proposal
+      - build-budget
+      - peer-review
+      - review-decision
+      - executive-approval
+      - compile-package
+      - finalize
+    on_verdict:
+      review-decision:
+        pass: executive-approval
+        revise: draft-proposal
+      executive-approval:
+        approve: compile-package
+        rework: draft-proposal
+        skip: null

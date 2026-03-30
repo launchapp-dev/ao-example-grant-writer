@@ -1,0 +1,13 @@
+mcp_servers:
+  filesystem:
+    package: "@modelcontextprotocol/server-filesystem"
+    description: Read and write local project files — config, workspace artifacts, output package
+    args:
+      - "."
+    env: {}
+
+  sequential-thinking:
+    package: "@modelcontextprotocol/server-sequential-thinking"
+    description: Structured multi-step reasoning for funder alignment analysis, eligibility evaluation, and proposal strategy
+    args: []
+    env: {}
